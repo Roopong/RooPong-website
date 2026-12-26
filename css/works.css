@@ -37,3 +37,5 @@ html:has(.film):has(dialog[open]){overflow:hidden}
 }
 @media(max-height:480px){.lightbox[open]{padding:4px 0;grid-template-rows:minmax(0,1fr) auto 54px;gap:4px}.lightbox .lightbox-image{width:calc(100vw - 130px)}.lightbox .lightbox-nav{top:37%}.lightbox-meta-copy{display:none}.lightbox .lightbox-meta{min-height:0}}
 @media(prefers-reduced-motion:reduce){.lightbox[open],.lightbox *,.filters *,#projects .features *, .lightbox-trigger img{animation:none!important;transition:none!important}}
+.lightbox .lightbox-meta-step::before{content:"‹　"}
+.lightbox .lightbox-meta-step::after{content:"　›"}
