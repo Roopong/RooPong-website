@@ -93,6 +93,7 @@ function showLightboxImage(index) {
     lightboxImage.src = getLightboxSource(trigger);
     lightboxImage.alt = trigger.dataset.lightboxAlt || "";
     updateLightboxMeta(trigger);
+    lightbox.dispatchEvent(new Event("photochange"));
 }
 
 function isLightboxZoomed() {
@@ -151,6 +152,7 @@ function openLightbox(index) {
         return;
     }
 
+    lightbox.returnTo = [scrollX, scrollY];
     lightbox.showModal();
     showLightboxImage(index);
     lightbox.classList.add("is-open");
@@ -163,7 +165,16 @@ function closeLightbox() {
         return;
     }
 
-    lightbox.close();
+    if (!lightbox.open || lightbox.classList.contains("leaving")) return;
+    const finish = () => {
+        lightbox.close();
+        lightbox.classList.remove("leaving");
+        window.scrollTo({left:lightbox.returnTo[0],top:lightbox.returnTo[1],behavior:"instant"});
+    };
+    if (lightbox.querySelector(".film") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        lightbox.classList.add("leaving");
+        setTimeout(finish, 170);
+    } else finish();
     lightbox.classList.remove("is-open");
     lightbox.setAttribute("aria-hidden", "true");
     resetLightboxTouchState();
@@ -203,6 +214,7 @@ lightbox?.addEventListener("click", (event) => {
 });
 
 lightbox?.addEventListener("touchstart", (event) => {
+    if (event.target.closest(".film")) { resetLightboxTouchState(); return; }
     window.clearTimeout(lightboxTouchResetTimer);
     lightboxMaxTouchPoints = Math.max(lightboxMaxTouchPoints, event.touches.length);
 
@@ -293,6 +305,7 @@ document.addEventListener("keydown", (event) => {
     }
 
     if (event.key === "Escape") {
+        event.preventDefault();
         closeLightbox();
     }
 
